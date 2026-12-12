@@ -19,6 +19,7 @@ import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isChunkLoadError, reloadOnce } from "../lib/chunk-reload";
+import { EXOCLICK_VERIFICATION_TOKEN } from "../lib/site-verification";
 
 function NotFoundComponent() {
   return (
@@ -112,6 +113,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
+      { name: "exoclick-site-verification", content: EXOCLICK_VERIFICATION_TOKEN },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "LoopgramChannel" },
       {

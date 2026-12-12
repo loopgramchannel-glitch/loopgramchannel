@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Handle ownership URLs via site-verification.ts before SSR; share the token with root head. Why: avoid redirects.
 - Cookie consent is provider-independent and must not initialize Google's dataLayer or gtag; ad permission still uses stored choices and consent-change events. Why: unused Google advertising tags must not be recreated.
 - Keep the four data flows separate (see docs/ARCHITECTURE.md): public catalog reads use bounded D1 pages with edge/isolate caching; never read R2 on ordinary pages.
 - YouTube trailers must pass the `resolveVideos()` playability check before they're shown; LOOPGRAM never presents trailers as full movies.

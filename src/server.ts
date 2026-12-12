@@ -7,6 +7,7 @@ import { BUILD_ID } from "./lib/build-id";
 import { readEnv, syncWorkerEnv } from "./lib/worker-env";
 import { traceResponse } from "./lib/trace-response";
 import { isProbePath, probeResponse } from "./lib/probe-guard";
+import { siteVerificationResponse } from "./lib/site-verification";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -114,6 +115,8 @@ function edgeCache(): Cache | null {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const verification = siteVerificationResponse(request);
+      if (verification) return verification;
       const trace = traceResponse(request);
       if (trace) return trace;
       if (isProbePath(new URL(request.url).pathname)) return probeResponse();

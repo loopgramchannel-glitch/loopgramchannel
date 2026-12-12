@@ -1,5 +1,9 @@
 # Roadmap
 
+## ExoClick ownership verification
+- [x] Serve both verification URLs directly with the exact token and no application redirect; root metadata verified in preview, 45 tests passed and build OK.
+- [ ] Check the custom-domain response after deployment; requires publishing to the host serving loopgramchannel.com.
+
 ## Final account and advertising review
 - [x] Upgrade the shared three-dot menu with account status, existing settings, owner Studio, privacy preferences and grouped legal links.
 - [x] Replace the saved Google advertising privacy section with ExoClick without changing unrelated settings; durable write and readback verified.
