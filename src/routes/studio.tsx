@@ -66,8 +66,8 @@ export const Route = createFileRoute("/studio")({
   validateSearch: z.object({
     s: z
       .enum(SECTIONS.map((s) => s.id) as [SectionId, ...SectionId[]])
-      .catch("overview")
-      .default("overview"),
+      .optional()
+      .catch(undefined),
   }),
   head: () => ({
     meta: [
@@ -103,7 +103,8 @@ function useTokenCall() {
 function StudioPage() {
   const auth = useAuth();
   const nav = useNavigate();
-  const { s } = Route.useSearch();
+  const { s: searchSection } = Route.useSearch();
+  const s = searchSection || "overview";
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 

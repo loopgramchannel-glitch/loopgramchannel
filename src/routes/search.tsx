@@ -11,7 +11,7 @@ import { postsQuery } from "@/lib/posts-query";
 import { searchPosts, searchSuggestions } from "@/lib/local-search";
 
 export const Route = createFileRoute("/search")({
-  validateSearch: z.object({ q: z.string().max(100).catch("") }),
+  validateSearch: z.object({ q: z.string().max(100).optional().catch(undefined) }),
   head: () => ({
     links: [{ rel: "canonical", href: "https://loopgramchannel.com/search" }],
     meta: [
@@ -29,13 +29,15 @@ export const Route = createFileRoute("/search")({
 });
 
 function SearchPage() {
-  const { q } = Route.useSearch();
+  const { q: searchQ } = Route.useSearch();
+  const q = searchQ ?? "";
   const nav = useNavigate();
   const [text, setText] = useState(q);
   useEffect(() => setText(q), [q]);
   useEffect(() => {
     const t = setTimeout(() => {
-      if (text.trim() !== q) nav({ to: "/search", search: { q: text.trim() }, replace: true });
+      if (text.trim() !== q)
+        nav({ to: "/search", search: text.trim() ? { q: text.trim() } : {}, replace: true });
     }, 300);
     return () => clearTimeout(t);
   }, [text]);
@@ -97,7 +99,7 @@ function SearchPage() {
           className="flex h-10 flex-1 items-center rounded-full border bg-secondary/60 pl-4 focus-within:border-primary"
           onSubmit={(e) => {
             e.preventDefault();
-            nav({ to: "/search", search: { q: text.trim() }, replace: true });
+            nav({ to: "/search", search: text.trim() ? { q: text.trim() } : {}, replace: true });
             (document.activeElement as HTMLElement)?.blur();
           }}
         >
