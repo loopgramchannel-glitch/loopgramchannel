@@ -5,6 +5,7 @@ import { z } from "zod";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { EDGE_DATA_CACHE } from "./edge-cache";
 import { AD_KEYS, migratePlacement, validPlacement } from "./ads";
+import { MEDIA_LIMIT_DEFAULT, clampMediaLimit } from "./media-page";
 
 /** Audit rows from D1; skips broken entries instead of failing the whole panel. */
 export type AuditEntry = {
@@ -564,11 +565,18 @@ async function listR2(cursor: string, max = 50) {
 }
 
 export const studioMedia = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => tok.extend({ cursor: z.string().max(1000).default("") }).parse(d))
+  .inputValidator((d: unknown) =>
+    tok
+      .extend({
+        cursor: z.string().max(1000).default(""),
+        limit: z.number().default(MEDIA_LIMIT_DEFAULT).transform(clampMediaLimit),
+      })
+      .parse(d),
+  )
   .handler(async ({ data }) => {
     await owner(data.token);
     try {
-      const r = await listR2(data.cursor);
+      const r = await listR2(data.cursor, data.limit);
       return { ...r, publicUrl: process.env["R2_PUBLIC_URL"] ?? null };
     } catch {
       throw new Error("502: Could not list R2 files.");

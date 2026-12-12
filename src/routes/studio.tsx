@@ -47,6 +47,7 @@ import {
 } from "@/lib/studio.functions";
 import { studioDeleteMedia, studioDeleteMediaMany } from "@/lib/upload.functions";
 import { chunk, MEDIA_DELETE_BATCH } from "@/lib/batches";
+import { MEDIA_LIMIT_DEFAULT, MEDIA_PAGE_SIZES } from "@/lib/media-page";
 import type { UploadTargetT } from "@/lib/upload-keys";
 import { Uploader } from "@/components/Uploader";
 import { PostsPanel } from "@/components/StudioPosts";
@@ -633,11 +634,12 @@ function MediaPanel() {
   const qc = useQueryClient();
   const [cursors, setCursors] = useState<string[]>([""]);
   const [filter, setFilter] = useState("");
+  const [pageSize, setPageSize] = useState<number>(MEDIA_LIMIT_DEFAULT);
   const [dest, setDest] = useState<"original-video" | "image">("original-video");
   const cursor = cursors[cursors.length - 1]!;
   const q = useQuery({
-    queryKey: ["studio", "media", cursor],
-    queryFn: () => call(studioMedia, { cursor }),
+    queryKey: ["studio", "media", cursor, pageSize],
+    queryFn: () => call(studioMedia, { cursor, limit: pageSize }),
   });
   const del = useMutation({
     mutationFn: (key: string) => call(studioDeleteMedia, { key }),
@@ -707,13 +709,33 @@ function MediaPanel() {
       ) : (
         <>
           <p className="text-sm text-muted-foreground">Files in your Cloudflare R2 bucket.</p>
-          <input
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder="Filter this page by name"
-            aria-label="Filter files"
-            className="h-10 w-full rounded-lg border bg-background px-3 text-sm"
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              placeholder="Filter this page by name"
+              aria-label="Filter files"
+              className="h-10 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm"
+            />
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              Show per page
+              <select
+                aria-label="Files shown per page"
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setCursors([""]);
+                }}
+                className={`${field} w-24`}
+              >
+                {MEDIA_PAGE_SIZES.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           {(() => {
             const shown = arr<{ key: string; size: number }>(q.data?.items).filter((i) =>
               String(i?.key ?? "")
@@ -735,7 +757,7 @@ function MediaPanel() {
                     onClick={() => setSel(new Set(deletable))}
                     className="rounded-lg border px-3 py-1.5 text-sm"
                   >
-                    Select all on page ({deletable.length})
+                    Select all shown ({deletable.length})
                   </button>
                   <button
                     disabled={!sel.size}
